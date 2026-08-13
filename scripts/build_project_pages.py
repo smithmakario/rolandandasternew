@@ -135,18 +135,7 @@ def status_label(status: str) -> str:
     return "Completed" if status == "completed" else "Ongoing"
 
 
-def highlights_html(highlights: list[str], *, v2: bool) -> str:
-    if v2:
-        items = "".join(
-            f'<li class="flex gap-3 text-sm text-charcoal/80">'
-            f'<span class="mt-2 h-px w-4 shrink-0 bg-champagne" aria-hidden="true"></span>'
-            f"<span>{e(item)}</span></li>"
-            for item in highlights
-        )
-        return (
-            f'<ul class="mt-6 space-y-4">{items}</ul>'
-        )
-
+def highlights_html(highlights: list[str]) -> str:
     items = "".join(
         f'<li class="flex gap-3 text-sm text-charcoal/75">'
         f'<svg class="mt-0.5 h-4 w-4 shrink-0 text-champagne" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">'
@@ -237,7 +226,7 @@ def generate_v1(project: dict) -> str:
               <p class="mt-6 text-sm leading-relaxed text-charcoal/75 md:text-base">{e(project["description"])}</p>
               <div class="mt-10">
                 <h2 class="text-xs font-semibold uppercase tracking-widest text-charcoal/50">Project Highlights</h2>
-                {highlights_html(project["highlights"], v2=False)}
+                {highlights_html(project["highlights"])}
               </div>
             </div>
             <aside class="lg:col-span-5">
@@ -262,99 +251,7 @@ def generate_v1(project: dict) -> str:
       </section>
     </main>
     <footer class="border-t border-white/10 bg-black py-16"><div class="mx-auto max-w-7xl px-4 md:px-8"><div class="flex flex-col gap-10 md:flex-row md:items-start md:justify-between"><div class="flex items-center gap-4"><img src="../assets/images/logo-icon.svg" alt="" class="h-10 w-10" width="40" height="47" /><div class="leading-tight"><p class="text-[0.65rem] font-medium uppercase tracking-widest2 text-champagne">Roland &amp; Aster</p><p class="text-[0.6rem] uppercase tracking-widest text-white/50">Development Limited</p></div></div><nav class="flex flex-wrap gap-6" aria-label="Footer navigation"><a href="../index.html" class="cursor-pointer text-xs uppercase tracking-widest text-white/50 transition-colors duration-200 hover:text-champagne">Home</a><a href="../about.html" class="cursor-pointer text-xs uppercase tracking-widest text-white/50 transition-colors duration-200 hover:text-champagne">About</a><a href="../team.html" class="cursor-pointer text-xs uppercase tracking-widest text-white/50 transition-colors duration-200 hover:text-champagne">Team</a>
-            <a href="../services.html" class="cursor-pointer text-xs uppercase tracking-widest text-white/50 transition-colors duration-200 hover:text-champagne">Services</a><a href="../portfolio.html" class="cursor-pointer text-xs uppercase tracking-widest text-white/50 transition-colors duration-200 hover:text-champagne">Portfolio</a><a href="../contact.html" class="cursor-pointer text-xs uppercase tracking-widest text-white/50 transition-colors duration-200 hover:text-champagne">Contact</a><a href="../designs.html" class="cursor-pointer text-xs uppercase tracking-widest text-white/50 transition-colors duration-200 hover:text-champagne">Compare designs</a></nav></div><div class="mt-12 flex flex-col gap-4 border-t border-white/10 pt-8 md:flex-row md:items-center md:justify-between"><p class="text-xs text-white/40">&copy; <span id="current-year"></span> Roland &amp; Aster Development Limited. All rights reserved.</p><p class="text-xs text-white/40">Lagos, Nigeria</p></div></div></footer>
-    <a {WHATSAPP_LINK}>{WHATSAPP_SVG}</a>
-    <script src="../assets/js/main.js"></script>
-  </body>
-</html>
-"""
-
-
-def generate_v2(project: dict) -> str:
-    title = project["title"]
-    status = project["status"]
-    ongoing_badge = ""
-    if status == "ongoing":
-        ongoing_badge = (
-            '<span class="absolute right-3 top-3 border border-champagne/50 bg-champagne px-2 py-1 '
-            'text-[0.6rem] font-semibold uppercase tracking-widest text-charcoal">Ongoing</span>'
-        )
-
-    sidebar = "".join(
-        f'<div class="border-b border-charcoal/10 py-4 last:border-b-0">'
-        f'<p class="text-[0.65rem] font-medium uppercase tracking-widest text-charcoal/45">{e(label)}</p>'
-        f'<p class="mt-1 text-sm text-charcoal">{e(value)}</p>'
-        f"</div>"
-        for label, value in sidebar_rows(project)
-    )
-
-    return f"""<!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="{e(title)} - Roland &amp; Aster Design 2 project portfolio." />
-    <link rel="icon" href="../../assets/images/logo-icon.svg" type="image/svg+xml" />
-    <title>Roland &amp; Aster | Design 2 - {e(title)}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {{ theme: {{ extend: {{ colors: {{ black: "#000000", champagne: "#E6D19B", charcoal: "#231F20", offwhite: "#F2F2F2" }}, fontFamily: {{ sans: ["Montserrat", "system-ui", "sans-serif"] }}, letterSpacing: {{ widest2: "0.2em", widest3: "0.35em" }} }} }} }};
-    </script>
-    <link rel="stylesheet" href="../assets/css/custom.css" />
-  </head>
-  <body class="antialiased">
-    <header id="site-header" class="fixed left-0 right-0 top-0 z-50 border-b border-white/10 bg-black transition-shadow duration-200"><div class="mx-auto flex max-w-[90rem] items-center justify-between px-4 py-4 md:px-8"><a href="../index.html" class="flex cursor-pointer items-center gap-3"><img src="../../assets/images/logo-icon.svg" alt="" class="h-8 w-8" width="32" height="37" /><span class="hidden leading-tight sm:block"><span class="block text-[0.55rem] font-medium uppercase tracking-widest2 text-champagne">Roland &amp; Aster</span><span class="block text-[0.5rem] uppercase tracking-widest text-white/50">Development Limited</span></span></a><nav class="hidden items-center gap-8 lg:flex" aria-label="Main navigation"><a href="../about.html" class="nav-link cursor-pointer text-[0.65rem] font-medium uppercase tracking-widest text-white/70 hover:text-champagne">About</a><a href="../team.html" class="nav-link cursor-pointer text-[0.65rem] font-medium uppercase tracking-widest text-white/70 hover:text-champagne">Team</a><a href="../services.html" class="nav-link cursor-pointer text-[0.65rem] font-medium uppercase tracking-widest text-white/70 hover:text-champagne">Services</a><a href="../portfolio.html" aria-current="page" class="nav-link is-active cursor-pointer text-[0.65rem] font-medium uppercase tracking-widest text-white/70 hover:text-champagne">Portfolio</a><a href="../contact.html" class="nav-link cursor-pointer border border-champagne/60 px-5 py-2 text-[0.65rem] font-semibold uppercase tracking-widest text-champagne transition-colors duration-200 hover:bg-champagne hover:text-charcoal">Contact</a></nav><button id="menu-toggle" type="button" class="cursor-pointer p-2 text-champagne lg:hidden" aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle menu"><svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg></button></div><div id="mobile-menu" class="hidden border-t border-white/10 bg-black px-4 py-6 lg:hidden"><div class="flex flex-col gap-4"><a href="../about.html" class="cursor-pointer text-sm uppercase tracking-widest text-white/70">About</a><a href="../team.html" class="cursor-pointer text-sm uppercase tracking-widest text-white/70">Team</a><a href="../services.html" class="cursor-pointer text-sm uppercase tracking-widest text-white/70">Services</a><a href="../portfolio.html" aria-current="page" class="nav-link is-active cursor-pointer text-sm uppercase tracking-widest text-white/70">Portfolio</a><a href="../contact.html" class="cursor-pointer border border-champagne/60 px-5 py-3 text-center text-xs uppercase tracking-widest text-champagne">Contact</a></div></div></header>
-    <main class="pt-[4.25rem]">
-      <section class="bg-offwhite py-16 md:py-24">
-        <div class="mx-auto max-w-[90rem] px-4 md:px-8">
-          <nav class="reveal mb-8 text-[0.65rem] uppercase tracking-widest text-charcoal/45" aria-label="Breadcrumb">
-            <a href="../portfolio.html" class="cursor-pointer transition-colors duration-200 hover:text-charcoal">Portfolio</a>
-            <span class="mx-2" aria-hidden="true">/</span>
-            <span class="text-charcoal">{e(title)}</span>
-          </nav>
-
-          <div class="reveal relative">
-            <div class="placeholder-image aspect-[21/9] w-full md:aspect-[16/7]">
-              <span class="placeholder-label">{e(project["hero_label"])}</span>
-            </div>
-            {ongoing_badge}
-          </div>
-
-          <div class="reveal mt-12 grid gap-10 border-t border-charcoal/10 pt-12 lg:grid-cols-12 lg:gap-12">
-            <div class="lg:col-span-7">
-              <p class="text-[0.65rem] font-medium uppercase tracking-widest2 text-charcoal/40">{e(project["area"])}</p>
-              <h1 class="mt-2 text-3xl font-bold text-charcoal md:text-4xl">{e(title)}</h1>
-              <p class="mt-6 text-sm leading-relaxed text-charcoal/75 md:text-base">{e(project["description"])}</p>
-              <div class="mt-10">
-                <h2 class="text-[0.65rem] font-medium uppercase tracking-widest text-charcoal/40">Project Highlights</h2>
-                {highlights_html(project["highlights"], v2=True)}
-              </div>
-            </div>
-            <aside class="lg:col-span-5">
-              <div class="border border-charcoal/10 bg-white p-6 md:p-8">
-                <h2 class="text-[0.65rem] font-medium uppercase tracking-widest text-charcoal/40">Project Details</h2>
-                <div class="mt-4">{sidebar}</div>
-              </div>
-            </aside>
-          </div>
-        </div>
-      </section>
-
-      <section class="border-t border-charcoal/10 bg-charcoal py-14">
-        <div class="reveal mx-auto flex max-w-4xl flex-col items-center px-4 text-center md:px-8">
-          <p class="text-[0.65rem] uppercase tracking-widest3 text-white/55">Interested in {e(title)}?</p>
-          <p class="mt-3 max-w-lg text-sm text-white/70">Speak with our team about availability, viewings, or investment opportunities for this development.</p>
-          <div class="mt-6 flex flex-wrap justify-center gap-4">
-            <a href="../contact.html" class="cursor-pointer border border-champagne/60 bg-champagne px-8 py-3 text-[0.65rem] font-semibold uppercase tracking-widest text-charcoal transition-colors duration-200 hover:bg-white">Contact Us</a>
-            <a href="https://wa.me/2348186248460?text=Hello%2C%20I%27d%20like%20to%20enquire%20about%20{e(title.replace(' ', '%20'))}." target="_blank" rel="noopener noreferrer" class="cursor-pointer border border-white/30 px-8 py-3 text-[0.65rem] font-semibold uppercase tracking-widest text-white transition-colors duration-200 hover:border-champagne hover:text-champagne">WhatsApp</a>
-          </div>
-        </div>
-      </section>
-    </main>
-    <footer class="border-t border-white/10 bg-black py-12"><div class="mx-auto flex max-w-[90rem] flex-col gap-8 px-4 md:flex-row md:items-center md:justify-between md:px-8"><div class="flex items-center gap-3"><img src="../../assets/images/logo-icon.svg" alt="" class="h-9 w-9" width="36" height="42" /><div class="leading-tight"><p class="text-[0.6rem] font-medium uppercase tracking-widest2 text-champagne">Roland &amp; Aster</p><p class="text-[0.55rem] uppercase tracking-widest text-white/45">Development Limited</p></div></div><nav class="flex flex-wrap gap-5" aria-label="Footer navigation"><a href="../index.html" class="text-[0.65rem] uppercase tracking-widest text-white/35 transition-colors duration-200 hover:text-champagne">Home</a><a href="../about.html" class="text-[0.65rem] uppercase tracking-widest text-white/35 transition-colors duration-200 hover:text-champagne">About</a><a href="../team.html" class="text-[0.65rem] uppercase tracking-widest text-white/35 transition-colors duration-200 hover:text-champagne">Team</a><a href="../services.html" class="text-[0.65rem] uppercase tracking-widest text-white/35 transition-colors duration-200 hover:text-champagne">Services</a><a href="../portfolio.html" class="text-[0.65rem] uppercase tracking-widest text-white/35 transition-colors duration-200 hover:text-champagne">Portfolio</a><a href="../contact.html" class="text-[0.65rem] uppercase tracking-widest text-white/35 transition-colors duration-200 hover:text-champagne">Contact</a><a href="../../designs.html" class="text-[0.65rem] uppercase tracking-widest text-white/35 transition-colors duration-200 hover:text-champagne">Compare designs</a></nav><p class="text-[0.65rem] text-white/35">&copy; <span id="current-year"></span> Roland &amp; Aster Development Limited - Lagos, Nigeria</p></div></footer>
+            <a href="../services.html" class="cursor-pointer text-xs uppercase tracking-widest text-white/50 transition-colors duration-200 hover:text-champagne">Services</a><a href="../portfolio.html" class="cursor-pointer text-xs uppercase tracking-widest text-white/50 transition-colors duration-200 hover:text-champagne">Portfolio</a><a href="../contact.html" class="cursor-pointer text-xs uppercase tracking-widest text-white/50 transition-colors duration-200 hover:text-champagne">Contact</a></nav></div><div class="mt-12 flex flex-col gap-4 border-t border-white/10 pt-8 md:flex-row md:items-center md:justify-between"><p class="text-xs text-white/40">&copy; <span id="current-year"></span> Roland &amp; Aster Development Limited. All rights reserved.</p><p class="text-xs text-white/40">Lagos, Nigeria</p></div></div></footer>
     <a {WHATSAPP_LINK}>{WHATSAPP_SVG}</a>
     <script src="../assets/js/main.js"></script>
   </body>
@@ -363,23 +260,16 @@ def generate_v2(project: dict) -> str:
 
 
 def write_pages() -> list[Path]:
-    v1_dir = ROOT / "projects"
-    v2_dir = ROOT / "v2" / "projects"
-    v1_dir.mkdir(parents=True, exist_ok=True)
-    v2_dir.mkdir(parents=True, exist_ok=True)
+    projects_dir = ROOT / "projects"
+    projects_dir.mkdir(parents=True, exist_ok=True)
 
     generated: list[Path] = []
 
     for project in PROJECTS:
         slug = project["slug"]
-
-        v1_path = v1_dir / f"{slug}.html"
-        v1_path.write_text(generate_v1(project), encoding="utf-8")
-        generated.append(v1_path)
-
-        v2_path = v2_dir / f"{slug}.html"
-        v2_path.write_text(generate_v2(project), encoding="utf-8")
-        generated.append(v2_path)
+        path = projects_dir / f"{slug}.html"
+        path.write_text(generate_v1(project), encoding="utf-8")
+        generated.append(path)
 
     return generated
 
